@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account details including role and location.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "role": { "type": "string", "enum": ["farmer", "buyer", "driver", "storage_provider", "service_provider"] },
+        "region": { "type": "string" },
+        "district": { "type": "string" },
+        "bio": { "type": "string" },
+        "rating": { "type": "number" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "role", "region"]
+    },
+    "Listing": {
+      "title": "Marketplace Listing",
+      "description": "Produce listed by farmers for sale.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "farmerId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "unit": { "type": "string" },
+        "quantity": { "type": "number" },
+        "region": { "type": "string" },
+        "district": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "sold", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["farmerId", "title", "category", "price", "unit", "quantity", "region", "status"]
+    },
+    "TransportService": {
+      "title": "Logistics Listing",
+      "description": "Transport options offered by drivers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "driverId": { "type": "string" },
+        "vehicleType": { "type": "string", "enum": ["boda", "truck", "lorry"] },
+        "capacity": { "type": "number" },
+        "basePrice": { "type": "number" },
+        "pricePerKm": { "type": "number" },
+        "region": { "type": "string" },
+        "availability": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driverId", "vehicleType", "capacity", "region"]
+    },
+    "StorageListing": {
+      "title": "Storage Facility",
+      "description": "Warehouse or cold storage offered for rent.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "providerId": { "type": "string" },
+        "type": { "type": "string", "enum": ["dry", "cold"] },
+        "capacity": { "type": "number" },
+        "capacityUnit": { "type": "string" },
+        "pricePerUnit": { "type": "number" },
+        "billingCycle": { "type": "string", "enum": ["day", "week", "month"] },
+        "region": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerId", "type", "capacity", "pricePerUnit", "region"]
+    },
+    "AgriServiceListing": {
+      "title": "Agricultural Service",
+      "description": "Tractor or other farming services.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "providerId": { "type": "string" },
+        "serviceType": { "type": "string", "enum": ["ploughing", "harrowing", "planting", "spraying", "harvesting"] },
+        "equipment": { "type": "string" },
+        "pricePerAcre": { "type": "number" },
+        "region": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerId", "serviceType", "pricePerAcre", "region"]
+    },
+    "Booking": {
+      "title": "Service Booking",
+      "description": "A booking request for logistics, storage, or agri-services.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerId": { "type": "string" },
+        "providerId": { "type": "string" },
+        "serviceType": { "type": "string", "enum": ["transport", "storage", "tractor"] },
+        "serviceId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "details": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"] },
+        "totalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "providerId", "serviceType", "status"]
+    },
+    "Message": {
+      "title": "Chat Message",
+      "description": "Message between users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "receiverId", "content"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles."
+    },
+    "/listings/{listingId}": {
+      "schema": "Listing",
+      "description": "Marketplace produce listings."
+    },
+    "/transport_services/{serviceId}": {
+      "schema": "TransportService",
+      "description": "Transport provider listings."
+    },
+    "/storage_listings/{storageId}": {
+      "schema": "StorageListing",
+      "description": "Storage facility listings."
+    },
+    "/agri_services/{serviceId}": {
+      "schema": "AgriServiceListing",
+      "description": "Agricultural services (tractors, etc.)."
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Bookings for services."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages within a chat session."
+    }
+  }
+}

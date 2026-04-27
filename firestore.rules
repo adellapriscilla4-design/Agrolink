@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- User Profiles ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) 
+        && incoming().userId == userId
+        && incoming().role in ['farmer', 'buyer', 'driver', 'storage_provider', 'service_provider']
+        && incoming().fullName.size() > 0;
+      allow update: if isOwner(userId)
+        && incoming().userId == existing().userId;
+    }
+
+    // --- Produce Listings ---
+    match /listings/{listingId} {
+      allow read: if true; // Public marketplace
+      allow create: if isSignedIn() 
+        && incoming().farmerId == request.auth.uid
+        && incoming().status == 'active';
+      allow update: if isSignedIn() 
+        && (existing().farmerId == request.auth.uid || incoming().status == 'cancelled')
+        && incoming().farmerId == existing().farmerId;
+      allow delete: if isSignedIn() && existing().farmerId == request.auth.uid;
+    }
+
+    // --- Transport Services ---
+    match /transport_services/{serviceId} {
+      allow read: if true;
+      allow create: if isSignedIn() && incoming().driverId == request.auth.uid;
+      allow update: if isSignedIn() && existing().driverId == request.auth.uid;
+      allow delete: if isSignedIn() && existing().driverId == request.auth.uid;
+    }
+
+    // --- Storage Listings ---
+    match /storage_listings/{storageId} {
+      allow read: if true;
+      allow create: if isSignedIn() && incoming().providerId == request.auth.uid;
+      allow update: if isSignedIn() && existing().providerId == request.auth.uid;
+      allow delete: if isSignedIn() && existing().providerId == request.auth.uid;
+    }
+
+    // --- Agri Services ---
+    match /agri_services/{serviceId} {
+      allow read: if true;
+      allow create: if isSignedIn() && incoming().providerId == request.auth.uid;
+      allow update: if isSignedIn() && existing().providerId == request.auth.uid;
+      allow delete: if isSignedIn() && existing().providerId == request.auth.uid;
+    }
+
+    // --- Bookings ---
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.providerId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().customerId == request.auth.uid;
+      allow update: if isSignedIn() && (existing().customerId == request.auth.uid || existing().providerId == request.auth.uid);
+    }
+
+    // --- Chats & Messages ---
+    // Note: In a production app, we would secure chats with a membership check.
+    // For this blueprint, we'll use participant IDs in the chat document.
+    match /chats/{chatId}/messages/{messageId} {
+      allow read: if isSignedIn() && (incoming().senderId == request.auth.uid || incoming().receiverId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().senderId == request.auth.uid;
+    }
+  }
+}

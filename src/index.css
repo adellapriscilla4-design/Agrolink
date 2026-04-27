@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-emerald-950: #064e3b;
+  --color-emerald-900: #064e3b;
+  --color-emerald-800: #065f46;
+  --color-emerald-700: #047857;
+  --color-emerald-600: #059669;
+  --color-amber-400: #fbbf24;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-stone-50 text-stone-900;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight text-stone-900;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 shadow-md transition-all active:scale-95;
+  }
+  .card-vibrant {
+    @apply bg-white rounded-2xl border border-stone-200 shadow-sm transition-all;
+  }
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-emerald-100 hover:bg-emerald-800;
+  }
+  .sidebar-link-active {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-colors bg-emerald-800 border-l-4 border-amber-400 text-white;
+  }
+}

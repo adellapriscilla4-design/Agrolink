@@ -1,0 +1,14 @@
+{
+  "name": "AgroLink: Agricultural Marketplace & Logistics",
+  "description": "A comprehensive agricultural ecosystem for East Africa connecting farmers, buyers, transport, storage, and tractor services.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "Marketplace",
+    "Logistics",
+    "Service Booking",
+    "Real-time Messaging"
+  ]
+}
